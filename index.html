@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Math Master - Equation Game</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            padding: 30px;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: #667eea;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            gap: 15px;
+        }
+
+        .stat {
+            flex: 1;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .game-area {
+            background: #f8f9fa;
+            border-radius: 20px;
+            padding: 30px 20px;
+            margin-bottom: 25px;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .equation {
+            font-size: 48px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            line-height: 1.4;
+        }
+
+        .answer-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+        }
+
+        .option-btn {
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 16px;
+            padding: 20px;
+            font-size: 32px;
+            font-weight: bold;
+            color: #333;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            touch-action: manipulation;
+        }
+
+        .option-btn:active {
+            transform: scale(0.95);
+        }
+
+        .option-btn:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .option-btn.correct {
+            background: #4caf50;
+            color: white;
+            border-color: #4caf50;
+            animation: pulse 0.5s;
+        }
+
+        .option-btn.wrong {
+            background: #f44336;
+            color: white;
+            border-color: #f44336;
+            animation: shake 0.5s;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .streak-indicator {
+            text-align: center;
+            margin-bottom: 15px;
+            font-size: 18px;
+            color: #ff9800;
+            font-weight: bold;
+            min-height: 25px;
+        }
+
+        .streak-indicator .fire {
+            font-size: 24px;
+        }
+
+        .game-over {
+            text-align: center;
+        }
+
+        .game-over h2 {
+            color: #667eea;
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            font-size: 64px;
+            font-weight: bold;
+            color: #764ba2;
+            margin-bottom: 30px;
+        }
+
+        .restart-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 16px;
+            padding: 18px 40px;
+            font-size: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            touch-action: manipulation;
+        }
+
+        .restart-btn:active {
+            transform: scale(0.95);
+        }
+
+        .restart-btn:hover {
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+
+        .difficulty {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .difficulty-btn {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            border-radius: 12px;
+            padding: 10px 20px;
+            margin: 0 5px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .difficulty-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .lives {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 400px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .equation {
+                font-size: 40px;
+            }
+
+            .option-btn {
+                font-size: 28px;
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧮 Math Master</h1>
+        </div>
+
+        <div id="gameScreen">
+            <div class="difficulty">
+                <button class="difficulty-btn active" onclick="setDifficulty('easy')">Easy</button>
+                <button class="difficulty-btn" onclick="setDifficulty('medium')">Medium</button>
+                <button class="difficulty-btn" onclick="setDifficulty('hard')">Hard</button>
+            </div>
+
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">Score</div>
+                    <div class="stat-value" id="score">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Best</div>
+                    <div class="stat-value" id="bestScore">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Combo</div>
+                    <div class="stat-value" id="combo">0</div>
+                </div>
+            </div>
+
+            <div class="lives" id="lives"></div>
+
+            <div class="streak-indicator" id="streak"></div>
+
+            <div class="game-area">
+                <div class="equation" id="equation"></div>
+                <div class="answer-options" id="options"></div>
+            </div>
+        </div>
+
+        <div id="gameOverScreen" style="display: none;">
+            <div class="game-over">
+                <h2>Game Over!</h2>
+                <div class="final-score" id="finalScore">0</div>
+                <p style="color: #666; margin-bottom: 30px; font-size: 18px;">
+                    <span id="encouragement"></span>
+                </p>
+                <button class="restart-btn" onclick="restartGame()">Play Again</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let score = 0;
+        let bestScore = localStorage.getItem('bestScore') || 0;
+        let combo = 0;
+        let lives = 3;
+        let difficulty = 'easy';
+        let currentAnswer = 0;
+        let isAnswering = false;
+
+        const encouragements = {
+            low: ["Keep trying!", "Practice makes perfect!", "You'll get better!"],
+            medium: ["Good effort!", "Not bad!", "You're improving!"],
+            high: ["Great job!", "Awesome!", "You're a Math Master!"],
+            expert: ["Incredible!", "Mind-blowing!", "Legendary!", "🔥 ON FIRE! 🔥"]
+        };
+
+        document.getElementById('bestScore').textContent = bestScore;
+        updateLives();
+        generateEquation();
+
+        function setDifficulty(level) {
+            difficulty = level;
+            document.querySelectorAll('.difficulty-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            restartGame();
+        }
+
+        function generateEquation() {
+            let num1, num2, operator, answer;
+
+            if (difficulty === 'easy') {
+                num1 = Math.floor(Math.random() * 10) + 1;
+                num2 = Math.floor(Math.random() * 10) + 1;
+                operator = Math.random() > 0.5 ? '+' : '-';
+
+                if (operator === '-' && num1 < num2) {
+                    [num1, num2] = [num2, num1];
+                }
+
+                answer = operator === '+' ? num1 + num2 : num1 - num2;
+            } else if (difficulty === 'medium') {
+                num1 = Math.floor(Math.random() * 20) + 1;
+                num2 = Math.floor(Math.random() * 12) + 1;
+                const ops = ['+', '-', '×'];
+                operator = ops[Math.floor(Math.random() * ops.length)];
+
+                if (operator === '-' && num1 < num2) {
+                    [num1, num2] = [num2, num1];
+                }
+
+                answer = operator === '+' ? num1 + num2 :
+                        operator === '-' ? num1 - num2 : num1 * num2;
+            } else {
+                num1 = Math.floor(Math.random() * 25) + 1;
+                num2 = Math.floor(Math.random() * 15) + 1;
+                const ops = ['+', '-', '×', '÷'];
+                operator = ops[Math.floor(Math.random() * ops.length)];
+
+                if (operator === '÷') {
+                    num1 = num2 * (Math.floor(Math.random() * 10) + 1);
+                    answer = num1 / num2;
+                } else if (operator === '-' && num1 < num2) {
+                    [num1, num2] = [num2, num1];
+                    answer = num1 - num2;
+                } else {
+                    answer = operator === '+' ? num1 + num2 :
+                            operator === '-' ? num1 - num2 : num1 * num2;
+                }
+            }
+
+            currentAnswer = answer;
+            document.getElementById('equation').textContent = `${num1} ${operator} ${num2} = ?`;
+
+            const options = [answer];
+            while (options.length < 4) {
+                let wrong = answer + Math.floor(Math.random() * 20) - 10;
+                if (wrong !== answer && !options.includes(wrong) && wrong > 0) {
+                    options.push(wrong);
+                }
+            }
+
+            options.sort(() => Math.random() - 0.5);
+
+            const optionsContainer = document.getElementById('options');
+            optionsContainer.innerHTML = '';
+            options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = opt;
+                btn.onclick = () => checkAnswer(opt, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            isAnswering = false;
+        }
+
+        function checkAnswer(selected, btn) {
+            if (isAnswering) return;
+            isAnswering = true;
+
+            const allBtns = document.querySelectorAll('.option-btn');
+            allBtns.forEach(b => b.style.pointerEvents = 'none');
+
+            if (selected === currentAnswer) {
+                btn.classList.add('correct');
+                combo++;
+                const points = (difficulty === 'easy' ? 10 : difficulty === 'medium' ? 20 : 30) * Math.max(1, Math.floor(combo / 3));
+                score += points;
+                document.getElementById('score').textContent = score;
+                document.getElementById('combo').textContent = combo;
+
+                if (combo >= 5) {
+                    document.getElementById('streak').innerHTML = `<span class="fire">🔥</span> ${combo} Streak! <span class="fire">🔥</span>`;
+                } else {
+                    document.getElementById('streak').textContent = '';
+                }
+
+                setTimeout(() => {
+                    btn.classList.remove('correct');
+                    allBtns.forEach(b => b.style.pointerEvents = 'auto');
+                    generateEquation();
+                }, 600);
+            } else {
+                btn.classList.add('wrong');
+                combo = 0;
+                lives--;
+                document.getElementById('combo').textContent = combo;
+                document.getElementById('streak').textContent = '';
+                updateLives();
+
+                allBtns.forEach(b => {
+                    if (parseInt(b.textContent) === currentAnswer) {
+                        b.classList.add('correct');
+                    }
+                });
+
+                setTimeout(() => {
+                    if (lives <= 0) {
+                        gameOver();
+                    } else {
+                        btn.classList.remove('wrong');
+                        allBtns.forEach(b => {
+                            b.classList.remove('correct');
+                            b.style.pointerEvents = 'auto';
+                        });
+                        generateEquation();
+                    }
+                }, 1000);
+            }
+        }
+
+        function updateLives() {
+            const livesContainer = document.getElementById('lives');
+            livesContainer.innerHTML = '❤️'.repeat(lives) + '🖤'.repeat(3 - lives);
+        }
+
+        function gameOver() {
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem('bestScore', bestScore);
+            }
+
+            document.getElementById('finalScore').textContent = score;
+
+            let encouragement;
+            if (score >= 300) encouragement = encouragements.expert[Math.floor(Math.random() * encouragements.expert.length)];
+            else if (score >= 150) encouragement = encouragements.high[Math.floor(Math.random() * encouragements.high.length)];
+            else if (score >= 50) encouragement = encouragements.medium[Math.floor(Math.random() * encouragements.medium.length)];
+            else encouragement = encouragements.low[Math.floor(Math.random() * encouragements.low.length)];
+
+            document.getElementById('encouragement').textContent = encouragement;
+
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('gameOverScreen').style.display = 'block';
+        }
+
+        function restartGame() {
+            score = 0;
+            combo = 0;
+            lives = 3;
+            document.getElementById('score').textContent = score;
+            document.getElementById('combo').textContent = combo;
+            document.getElementById('bestScore').textContent = bestScore;
+            document.getElementById('streak').textContent = '';
+            updateLives();
+            document.getElementById('gameScreen').style.display = 'block';
+            document.getElementById('gameOverScreen').style.display = 'none';
+            generateEquation();
+        }
+    </script>
+</body>
+</html>
